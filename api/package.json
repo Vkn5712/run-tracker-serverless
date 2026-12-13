@@ -5,21 +5,22 @@
     "test": "jest --selectProjects unit",
     "test:integration": "jest --selectProjects integration --runInBand",
     "typecheck": "tsc --noEmit",
-    "dev": "ts-node --transpile-only src/local-server.ts"
+    "dev": "ts-node --transpile-only src/local-server.ts",
+    "test:coverage": "jest --selectProjects unit --coverage"
   },
   "dependencies": {
-    "@aws-sdk/client-dynamodb": "^3.1189.0",
-    "@aws-sdk/lib-dynamodb": "^3.1189.0",
-    "zod": "^4.6.7"
+    "@aws-sdk/client-dynamodb": "3.1189.0",
+    "@aws-sdk/lib-dynamodb": "3.1189.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/aws-lambda": "^8.10.165",
-    "@types/jest": "^30.0.0",
-    "@types/node": "^24.19.5",
-    "aws-sdk-client-mock": "^4.1.0",
-    "jest": "^30.5.2",
-    "ts-jest": "^29.4.15",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "@types/aws-lambda": "8.10.165",
+    "@types/jest": "30.0.0",
+    "@types/node": "24.19.5",
+    "aws-sdk-client-mock": "4.1.0",
+    "jest": "30.5.2",
+    "ts-jest": "29.4.15",
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3"
   }
 }

@@ -1,0 +1,26 @@
+:root { font-family: system-ui, sans-serif; color: #111; background: #fafafa; }
+main { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
+header { display: flex; justify-content: space-between; align-items: center; }
+h1 { margin: 0 0 1rem; font-size: 1.75rem; }
+h2 { font-size: 1.1rem; margin: 0 0 .75rem; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+.stats > div { background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; padding: .75rem; display: flex; flex-direction: column; }
+.label { font-size: .8rem; color: #666; } .sub { font-size: .8rem; color: #444; } strong { font-size: 1.3rem; }
+figure { margin: 0 0 1rem; background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; padding: .75rem; }
+figcaption { font-size: .85rem; color: #444; margin-bottom: .5rem; }
+.bar { fill: #9aa5b1; } .bar.met { fill: #1f7a4d; } .goal { stroke: #c0392b; stroke-dasharray: 6 4; stroke-width: 2; }
+.axis { font-size: 10px; fill: #666; }
+.columns { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+form { background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; padding: 1rem; display: flex; flex-direction: column; gap: .4rem; }
+form.inline { align-self: start; } form.auth { max-width: 360px; margin: 4rem auto; }
+label { display: flex; flex-direction: column; font-size: .85rem; gap: .2rem; }
+input { padding: .45rem .5rem; border: 1px solid #ccc; border-radius: 6px; font: inherit; }
+button { padding: .45rem .8rem; border-radius: 6px; border: 1px solid #222; background: #222; color: #fff; cursor: pointer; font: inherit; }
+button[type="button"] { background: #fff; color: #222; } button:disabled { opacity: .6; }
+.actions { display: flex; gap: .5rem; margin-top: .5rem; }
+.error { color: #b42318; font-size: .85rem; } .notice { color: #1f7a4d; }
+table { width: 100%; border-collapse: collapse; background: #fff; } th, td { text-align: left; padding: .4rem; border-bottom: 1px solid #eee; font-size: .9rem; }
+td button { margin-right: .3rem; padding: .2rem .5rem; }
+.empty { color: #666; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 700px) { .columns { grid-template-columns: 1fr; } }

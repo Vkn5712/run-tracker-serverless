@@ -1,5 +1,5 @@
 // Written before src/domain/validation.ts existed.
-import { parseRunInput } from "../../src/domain/validation";
+import { parseGoal, parseRunInput } from "../../src/domain/validation";
 
 const now = new Date("2026-12-16T12:00:00Z");
 const valid = { startedAt: "2026-12-16T06:00:00+05:30", distanceKm: 5, durationSec: 1500 };
@@ -44,5 +44,17 @@ describe("parseRunInput", () => {
     const r = parseRunInput({ startedAt: "nope", distanceKm: -1, durationSec: "x" }, now);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(Object.keys(r.errors).sort()).toEqual(["distanceKm", "durationSec", "startedAt"]);
+  });
+});
+
+describe("parseGoal", () => {
+  it("accepts 1 to 500 km a week", () => {
+    expect(parseGoal({ weeklyKm: 25 })).toEqual({ ok: true, value: { weeklyKm: 25 } });
+  });
+
+  it.each([{ weeklyKm: 0 }, { weeklyKm: 501 }, { weeklyKm: "25" }, {}])("rejects %o", (input) => {
+    const r = parseGoal(input);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors).toHaveProperty("weeklyKm");
   });
 });

@@ -1,27 +1,13 @@
 {
   "name": "run-tracker-serverless",
   "private": true,
-  "workspaces": [
-    "api",
-    "web",
-    "infra"
-  ],
+  "workspaces": ["api", "web", "infra"],
   "scripts": {
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "dev:db": "docker run -d --name run-tracker-dynamodb -p 8000:8000 amazon/dynamodb-local:3.3.2",
+    "dev:db": "docker run -d --name run-tracker-dynamodb -p 127.0.0.1:8001:8000 amazon/dynamodb-local:3.3.2 -jar DynamoDBLocal.jar -inMemory -sharedDb",
     "dev:api": "npm run dev --workspace api",
     "dev:web": "npm run dev --workspace web"
   },
-  "engines": {
-    "node": ">=22"
-  },
-  "dependencies": {
-    "aws-cdk-lib": "^2.279.0",
-    "constructs": "^10.8.1"
-  },
-  "devDependencies": {
-    "aws-cdk": "^2.1150.0",
-    "esbuild": "^0.28.2"
-  }
+  "engines": { "node": ">=22" }
 }

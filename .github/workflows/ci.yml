@@ -1,0 +1,86 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Typecheck and unit tests (API, web, infrastructure)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "24", cache: npm}
+      - run: npm ci
+      - run: npm run typecheck
+      - name: API unit tests with coverage thresholds
+        run: npm run test:coverage --workspace api
+      - name: Web component tests
+        run: npm test --workspace web
+      - name: Infrastructure assertions
+        run: npm test --workspace infra
+
+  integration:
+    name: API against DynamoDB Local
+    runs-on: ubuntu-latest
+    services:
+      dynamodb:
+        image: amazon/dynamodb-local:3.3.2
+        ports: ["8001:8000"]
+    env:
+      DYNAMODB_ENDPOINT: http://127.0.0.1:8001
+      AWS_REGION: local
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: local
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "24", cache: npm}
+      - run: npm ci
+      - run: npm run test:integration --workspace api
+
+  build:
+    name: Build the site and synthesise the stack
+    needs: [test, integration]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "24", cache: npm}
+      - run: npm ci
+      - run: npm run build --workspace web
+      - name: cdk synth (bundles the Lambda code with esbuild; no AWS account needed)
+        working-directory: infra
+        run: npx cdk synth --quiet
+      - uses: actions/upload-artifact@v4
+        with: {name: site, path: web/dist}
+
+  # Runs only when the repository has an AWS_DEPLOY_ROLE_ARN variable: an IAM role GitHub can
+  # assume through OIDC, so no long-lived AWS keys are stored. See README, "Deploying".
+  deploy:
+    name: Deploy to AWS
+    needs: build
+    if: github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "24", cache: npm}
+      - run: npm ci && npm run build --workspace web
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'ap-south-1' }}
+      - name: cdk deploy
+        working-directory: infra
+        run: npx cdk deploy --require-approval never --outputs-file outputs.json && cat outputs.json
