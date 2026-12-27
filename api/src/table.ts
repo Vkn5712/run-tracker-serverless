@@ -20,6 +20,12 @@ export const TABLE = {
   dateKey: "dateKey",
 } as const;
 
+/**
+ * Provisioned, not on-demand: AWS's always-free DynamoDB allowance is 25 read and 25 write units
+ * a month and does not cover on-demand requests. It is also a hard ceiling on what the table can cost.
+ */
+export const CAPACITY = { read: 25, write: 25 } as const;
+
 export const userKey = (userId: string) => `USER#${userId}`;
 export const runKey = (runId: string) => `RUN#${runId}`;
 export const GOAL_KEY = "GOAL#WEEKLY";
@@ -28,7 +34,8 @@ export const dateKey = (startedAt: string, runId: string) => `${new Date(started
 export function createTableInput(tableName: string): CreateTableCommandInput {
   return {
     TableName: tableName,
-    BillingMode: "PAY_PER_REQUEST",
+    BillingMode: "PROVISIONED",
+    ProvisionedThroughput: { ReadCapacityUnits: CAPACITY.read, WriteCapacityUnits: CAPACITY.write },
     AttributeDefinitions: [
       { AttributeName: TABLE.partitionKey, AttributeType: "S" },
       { AttributeName: TABLE.sortKey, AttributeType: "S" },
