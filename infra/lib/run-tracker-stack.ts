@@ -17,7 +17,7 @@ import * as s3 from "aws-cdk-lib/aws-s3";
 import * as s3deploy from "aws-cdk-lib/aws-s3-deployment";
 import type { Construct } from "constructs";
 
-import { TABLE } from "../../api/src/table";
+import { CAPACITY, TABLE } from "../../api/src/table";
 
 export interface RunTrackerStackProps extends StackProps {
   extraCorsOrigins?: string[];
@@ -34,7 +34,9 @@ export class RunTrackerStack extends Stack {
     const table = new dynamodb.Table(this, "Runs", {
       partitionKey: { name: TABLE.partitionKey, type: dynamodb.AttributeType.STRING },
       sortKey: { name: TABLE.sortKey, type: dynamodb.AttributeType.STRING },
-      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      billingMode: dynamodb.BillingMode.PROVISIONED,   // the always-free allowance; see table.ts
+      readCapacity: CAPACITY.read,
+      writeCapacity: CAPACITY.write,
       pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
       deletionProtection: true,
       removalPolicy: RemovalPolicy.RETAIN,           // runners' data outlives a stack delete
@@ -102,6 +104,10 @@ export class RunTrackerStack extends Stack {
       // Client-side routes: unknown paths get the app, which routes them.
       errorResponses: [403, 404].map((httpStatus) => ({ httpStatus, responseHttpStatus: 200, responsePagePath: "/index.html" })),
     });
+
+    // AWS can refuse CloudFront to a brand-new account until it is verified. Create the
+    // distribution first, so that failure does not strand a table the rollback may not delete.
+    table.node.addDependency(cdn);
 
     // ---- API ----
     const api = new HttpApi(this, "Api", {

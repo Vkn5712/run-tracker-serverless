@@ -20,8 +20,20 @@ test("the table matches the definition the API and integration tests use", () =>
     KeySchema: expected.KeySchema,
     AttributeDefinitions: Match.arrayWith(expected.AttributeDefinitions!.map((a) => Match.objectLike(a))),
     LocalSecondaryIndexes: [Match.objectLike({ IndexName: "byDate", KeySchema: expected.LocalSecondaryIndexes![0]!.KeySchema })],
-    BillingMode: "PAY_PER_REQUEST",
+    ProvisionedThroughput: expected.ProvisionedThroughput,
   });
+});
+
+test("the table stays inside the always-free allowance of 25 read and 25 write units", () => {
+  const { ProvisionedThroughput: t, BillingMode } = resources("AWS::DynamoDB::Table")[0]![1].Properties;
+  expect(BillingMode).not.toBe("PAY_PER_REQUEST");
+  expect(t.ReadCapacityUnits).toBeLessThanOrEqual(25);
+  expect(t.WriteCapacityUnits).toBeLessThanOrEqual(25);
+});
+
+test("CloudFront is created before the protected table, so a refused distribution strands nothing", () => {
+  const [cdnId] = resources("AWS::CloudFront::Distribution")[0]!;
+  expect(resources("AWS::DynamoDB::Table")[0]![1].DependsOn).toContain(cdnId);
 });
 
 test("the table is protected: point-in-time recovery, deletion protection, retained on stack delete", () => {
